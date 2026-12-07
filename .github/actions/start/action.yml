@@ -12,14 +12,14 @@ runs:
         export COUCHDB_PASSWORD="admin"
         docker compose up --detach
       shell: bash
-    - name: Upload samples
-      run: |
-        curl -X POST http://localhost:5984/doctogreen/_bulk_docs -H "Content-Type: application/json" -d @praticien_data.json
-      shell: bash
     - name: Get samples
       uses: actions/download-artifact@v4
       with:
         name: samples
+    - name: Upload samples
+      run: |
+        curl -X POST http://localhost:5984/doctogreen/_bulk_docs -H "Content-Type: application/json" -d @praticien_data.json
+      shell: bash
     - name: Wait for backend
       uses: docker://benel/wait-for-response:1
       with:
