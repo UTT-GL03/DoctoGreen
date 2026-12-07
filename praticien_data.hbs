@@ -4,6 +4,7 @@
       "_id": "1de2cc29-8ee7-4891-ae78-dad162df2021",
       "name": "{{firstName}} {{lastName}}",
       "type": "Médecin généraliste",
+      "departement" : "{{int 1 99 '00'}}",
       "description": "{{lorem min=10 max=60}}",
       "creneaux": [
         {{#repeat min=200 max=350}}
@@ -20,6 +21,7 @@
       "_id": "generaliste-{{@index}}",
       "name": "{{firstName}} {{lastName}}",
       "type": "Médecin généraliste",
+      "departement" : "{{int 1 99 '00'}}",
       "description": "{{lorem min=10 max=60}}",
       "creneaux": [
         {{#repeat min=200 max=350}}
@@ -37,6 +39,7 @@
       "_id": "dentiste-{{@index}}",
       "name": "{{firstName}} {{lastName}}",
       "type": "Dentiste",
+      "departement" : "{{int 1 99 '00'}}",
       "description": "{{lorem min=10 max=60}}",
       "creneaux": [
         {{#repeat min=200 max=350}}
@@ -54,6 +57,7 @@
       "_id": "{{guid}}",
       "name": "{{firstName}} {{lastName}}",
       "type": "{{random 'Chirurgien' 'Dermatologue' 'Kinésithérapeute' 'Infirmier' 'Allergologue' 'Psychologue'}}",
+      "departement" : "{{int 1 99 '00'}}",
       "description": "{{lorem min=10 max=60}}",
       "creneaux": [
         {{#repeat min=200 max=350}}
