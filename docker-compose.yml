@@ -45,3 +45,17 @@ services:
     depends_on:
       accessible_backend:
         condition: service_completed_successfully
+
+  index:
+    image: curlimages/curl
+    entrypoint: ["/bin/sh","-c"]
+    volumes:
+      - ./backend/by_departement.json:/by_departement.json
+      - ./backend/by_type.json:/by_type.json
+    command:
+      - |
+        curl -X POST http://backend:5984/doctogreen/_index -H "Content-Type: application/json" -d @/by_type.json -u '${COUCHDB_USER}:${COUCHDB_PASSWORD}'
+        curl -X POST http://backend:5984/doctogreen/_index -H "Content-Type: application/json" -d @/by_departement.json -u '${COUCHDB_USER}:${COUCHDB_PASSWORD}'
+    depends_on:
+      accessible_backend:
+        condition: service_completed_successfully
