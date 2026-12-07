@@ -23,7 +23,7 @@ function Praticiens() {
     const recherche = search.trim().toLowerCase();
 
     return praticiens.filter((praticien) =>
-      `${praticien.name} ${praticien.type} ${praticien.description}`
+      `${praticien.name} ${praticien.type} ${praticien.departement ?? ""} ${praticien.description}`
         .toLowerCase()
         .includes(recherche),
     );
@@ -61,7 +61,7 @@ function Praticiens() {
   );
 }
 
-function Praticien({ id, name, type, description, creneaux = [] }) {
+function Praticien({ id, name, type, departement, description, creneaux = [] }) {
   return (
     <article className="doctor-card">
       <header>
@@ -70,6 +70,12 @@ function Praticien({ id, name, type, description, creneaux = [] }) {
           <Link to={`/${id}`}>{name}</Link>
         </h3>
       </header>
+
+      {departement && (
+        <p>
+          <strong>Département :</strong> {departement}
+        </p>
+      )}
 
       <p className="doctor-address">{description}</p>
     </article>
