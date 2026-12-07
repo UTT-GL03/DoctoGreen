@@ -45,7 +45,6 @@ function Praticiens() {
   useEffect(() => {
     const controller = new AbortController();
 
-    // Pendant la saisie, on attend que l'utilisateur ait fini de taper
     const delai = setTimeout(
       () => {
         fetch(`${COUCHDB_URL}/_find`, {
@@ -54,8 +53,8 @@ function Praticiens() {
           signal: controller.signal,
           body: JSON.stringify({
             selector: construireSelecteur(search),
-            // Uniquement les champs affichés : pas les créneaux
             fields: ["_id", "name", "type", "departement", "description"],
+            sort:  [{ departement: "asc" }],
             bookmark: requestedBookmark,
             limit: PAR_PAGE,
           }),
@@ -63,11 +62,9 @@ function Praticiens() {
           .then((res) => res.json())
           .then((data) => {
             const docs = data.docs ?? [];
-            // Première page : on remplace la liste, sinon on ajoute à la suite
             setPraticiens((precedents) =>
               requestedBookmark ? [...precedents, ...docs] : docs,
             );
-            // Moins de PAR_PAGE résultats : il n'y a plus rien à charger
             setNextBookmark(docs.length === PAR_PAGE ? data.bookmark : null);
           })
           .catch((err) => {
