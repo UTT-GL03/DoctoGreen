@@ -299,3 +299,18 @@ Concernant la consultation de la liste des praticiens (cf. Tab.2a), par contre, 
 L'écran en représente encore 63%, mais le réseau (24%) et le CPU du client (14%) pèsent désormais lourdement : hors écran, la liste consomme 10 fois plus d'énergie qu'un profil.
 
 Pour réduire cette consommation, nous devons maintenant réduire drastiquement la quantité de données renvoyées par la base de données pour la liste des praticiens (par exemple en paginant les résultats ou en ne renvoyant que les champs affichés).
+
+### Stratégie de limitation du nombre d'éléments affichés
+
+Qaund un patient qui cherche un praticien, il ne consulte jamais la liste de tous les praticiens existant. Il consulte un annuaire qui est trié par spécialité et par commune, ou demande conseil à son médecin traitant, qui lui indique quelques noms proches de chez lui.
+
+Cependant, cette stratégie ne peut pas être transposée telle quelle au numérique puisque, sur les applications de prise de rendez-vous, l'utilisateur s'attend à voir des résultats dès son arrivée sur la page, sans avoir à remplir de formulaire au préalable.
+Il y a alors plusieurs stratégies peuvent être envisagées pour proposer sur la page de la liste un choix de praticiens pertinent sans charger l'ensemble de la base :
+
+- n'afficher que les praticiens correspondant à une spécialité et / ou à une localisation choisies par l'utilisateur (la liste reste vide ou affiche une invitation choisir des critères),
+- n'afficher que les `n` praticiens les plus proches de l'utilisateur, avec la possibilité de charger les suivants à la demande.
+- afficher en premier les praticiens qui possèdent le plus de créneaux libres.
+
+Le problème des deux premières solutions est que, dans notre prototype, les utilisateurs n'ont pas de compte, seuls les praticiens en ont un. Cela rend donc impossible la mise en place de ces solutions. La troisième solution est théoriquement possible, mais peut-être un peu trop complexe à mettre en place.
+
+On a donc choisi la stratégie de la pagination classique. Elle n'a pas vraiment de sens dans notre cas, mais on pourra la changer par la suite lors des prochaines itérations.
