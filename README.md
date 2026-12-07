@@ -230,20 +230,72 @@ Le logiciel GreenFrame est capable d'estimer, pour les différents composants de
 - du réseau (à partir de la taille des données reçues et envoyées),
 - pour le navigateur uniquement, de l'écran (à partir du temps d'exécution du scénario).
 
- (a)                 | cpu (Wh)   | mem (Wh)   | disk (Wh) | network (Wh)       | screen (Wh) | total (Wh)   |
-| ------------------ | ---------- | ---------- | --------- | ------------------ | ----------- | ------------ | 
-| Navigateur         | 0.0029     | 0.000065   | 0.0       | <mark>0.0026</mark> | <mark>0.077</mark> | 0.082  |
-| Serveur Web        | 0.000025   | 0.000014   | 0.0       | <mark>0.0022</mark> | 0.0                | 0.0023 |
+| (a)         | cpu (Wh) | mem (Wh) | disk (Wh) | network (Wh)        | screen (Wh)        | total (Wh) |
+| ----------- | -------- | -------- | --------- | ------------------- | ------------------ | ---------- |
+| Navigateur  | 0.0029   | 0.000065 | 0.0       | <mark>0.0026</mark> | <mark>0.077</mark> | 0.082      |
+| Serveur Web | 0.000025 | 0.000014 | 0.0       | <mark>0.0022</mark> | 0.0                | 0.0023     |
 
-| (b)                | cpu (Wh)   | mem (Wh)   | disk (Wh) | network (Wh)       | screen (Wh)        | total (Wh) |
-| ------------------ | ---------- | ---------- | --------- | ------------------ | ------------------ | ---------- | 
-| Navigateur         | 0.0013     |  0.000057  |  0.0      | <mark>0.0025</mark> | <mark>0.072</mark> |  0.076      |
-| Serveur Web        | 0.0000098   |  0.000013  |  0.0      | <mark>0.0022</mark> | 0.0                |  0.0023     |
+| (b)         | cpu (Wh)  | mem (Wh) | disk (Wh) | network (Wh)        | screen (Wh)        | total (Wh) |
+| ----------- | --------- | -------- | --------- | ------------------- | ------------------ | ---------- |
+| Navigateur  | 0.0013    | 0.000057 | 0.0       | <mark>0.0025</mark> | <mark>0.072</mark> | 0.076      |
+| Serveur Web | 0.0000098 | 0.000013 | 0.0       | <mark>0.0022</mark> | 0.0                | 0.0023     |
 
-__Tab.7__: Estimation de la consommation énergétique de la consultation de la liste des praticiens (premier tableau) et du profil d'un praticien(second tableau).
+**Tab.7**: Estimation de la consommation énergétique de la consultation de la liste des praticiens (premier tableau) et du profil d'un praticien(second tableau).
 
 Les résultats (cf. Tab.7) montrent que le serveur web consomme autant pour la liste des 110 praticiens que pour le profil d'un seul praticien. Afficher beaucoup de données n'a donc presque aucun coût pour le serveur.
 
 L'essentiel de la consommation vient de l'écran du client : plus de 90 % du total, dans les deux cas. Cette valeur dépend du temps passé sur la page. Une page longue à lire garde donc l'écran allumé plus longtemps, ce qui augmente la consommation de façon indirecte.
 
 Le réseau du client et du serveur ainsi que le processeur du navigateur pèsent chacun très peu (environ 0,002 à 0,003 Wh).
+
+### Impact de la consultation des praticiens
+
+Pour mesurer l'impact énergétique de l'application (`v2.0.0`), nous avons exécuté deux scénarios :
+
+- la consultation de la liste des praticiens,
+- la consultation du profil d'un praticien.
+
+L'application repose sur un serveur web statique, qui fournit le code de l'interface et sur une base de données.
+
+| (a)             | cpu (s)           | screen (s) | mem (B)              | disk (B) | network (B)          |
+| --------------- | ----------------- | ---------- | -------------------- | -------- | -------------------- |
+| Navigateur      | <mark>1,91</mark> | 30,5       | 1,72e+8              | 0,00     | <mark>4,41e+6</mark> |
+| Serveur Web     | 0,000272          | 0,00       | 5,99e+6              | 0,00     | 3,95e+5              |
+| Base de données | 0,105             | 0,00       | <mark>1,32e+8</mark> | 0,00     | <mark>4,02e+6</mark> |
+
+| (b)             | cpu (s)  | screen (s) | mem (B)              | disk (B) | network (B) |
+| --------------- | -------- | ---------- | -------------------- | -------- | ----------- |
+| Navigateur      | 0,132    | 17,7       | 1,32e+8              | 0,00     | 4,29e+5     |
+| Serveur Web     | 0,000232 | 0,00       | 6,00e+6              | 0,00     | 3,95e+5     |
+| Base de données | 0,0434   | 0,00       | <mark>1,25e+8</mark> | 0,00     | 2,66e+4     |
+
+**Tab.1**: Utilisation des ressources par l'application, lors de la consultation de la liste des praticiens (premier tableau) et du profil d'un praticien (second tableau).
+
+La comparaison des deux scénarios (cf. Tab.1) met en évidence plusieurs points (pour les valeurs significatives) :
+
+- la quantité de données chargées par le client est 10 fois plus importante pour la liste que pour un profil et 91% de ces données proviennent du serveur d'API,
+- la base de données transmet 150 fois plus de données pour la liste que pour un profil,
+- la charge du CPU sur le client est 14 fois plus élevée pour la liste que pour un profil,
+- le serveur web statique transmet la même quantité de données (environ 400 ko, le code de l'interface) dans les deux scénarios,
+- la base de données utilise beaucoup de mémoire vive (environ 22 fois la quantité nécessaire au serveur web), quel que soit le scénario.
+
+| (a)             | cpu (Wh)           | mem (Wh)  | disk (Wh) | network (Wh)       | screen (Wh)       | total (Wh) |
+| --------------- | ------------------ | --------- | --------- | ------------------ | ----------------- | ---------- |
+| Navigateur      | <mark>0,024</mark> | 0,00011   | 0,0       | <mark>0,023</mark> | <mark>0,12</mark> | 0,17       |
+| Serveur Web     | 0,0000048          | 0,0000053 | 0,0       | 0,0020             | 0,0               | 0,0020     |
+| Base de données | 0,0018             | 0,00012   | 0,0       | <mark>0,021</mark> | 0,0               | 0,023      |
+
+| (b)             | cpu (Wh)  | mem (Wh)  | disk (Wh) | network (Wh) | screen (Wh)        | total (Wh) |
+| --------------- | --------- | --------- | --------- | ------------ | ------------------ | ---------- |
+| Navigateur      | 0,0017    | 0,000051  | 0,0       | 0,0022       | <mark>0,069</mark> | 0,073      |
+| Serveur Web     | 0,0000041 | 0,0000032 | 0,0       | 0,0020       | 0,0                | 0,0020     |
+| Base de données | 0,00076   | 0,000066  | 0,0       | 0,00014      | 0,0                | 0,00096    |
+
+**Tab.2**: Consommation énergétique estimée de l'application, lors de la consultation de la liste des praticiens (premier tableau) et du profil d'un praticien (second tableau).
+
+Pour la consultation du profil d'un praticien, la consommation énergétique estimée (cf. Tab.2b) est quasiment minimale : elle s'élève à 76 mWh (34 mg éq. CO2), dont 91% sont dus à l'écran.
+
+Concernant la consultation de la liste des praticiens (cf. Tab.2a), par contre, la consommation s'élève à 190 mWh (84 mg éq. CO2).
+L'écran en représente encore 63%, mais le réseau (24%) et le CPU du client (14%) pèsent désormais lourdement : hors écran, la liste consomme 10 fois plus d'énergie qu'un profil.
+
+Pour réduire cette consommation, nous devons maintenant réduire drastiquement la quantité de données renvoyées par la base de données pour la liste des praticiens (par exemple en paginant les résultats ou en ne renvoyant que les champs affichés).
