@@ -323,22 +323,21 @@ Par conséquent, l'application affiche les praticiens par pages de `n` élément
 ![Pagination](./docs/screen_pagination.png)
 **Fig.1**: Pagination de la liste des praticiens (copie d'écran).
 
-|               | cpu (Wh)                                 | mem (Wh)                        | disk (Wh) | network (Wh)                               | screen (Wh)                            | total (Wh)                   |
-| ------------- | ---------------------------------------- | ------------------------------- | --------- | ------------------------------------------ | -------------------------------------- | ---------------------------- |
-| Navigateur    | <del><mark>0,024</mark></del><br/>0,0023 | <del>0,00011</del><br/>0,000057 | 0,0       | <del><mark>0,023</mark></del><br/>0,0021   | <del>0,12</del><br/><mark>0,074</mark> | <del>0,17</del><br/>0,078    |
-| Serveur Web   | 0,0000038                                | 0,0000033                       | 0,0       | 0,0020                                     | 0,0                                    | 0,0020                       |
-| Serveur d'API | <del>0,0018</del><br/>0,00052            | <del>0,00012</del><br/>0,000067 | 0,0       | <del><mark>0,021</mark></del><br/>0,000066 | 0,0                                    | <del>0,023</del><br/>0,00065 |
+|               | cpu (Wh)                                 | mem (Wh)                        | disk (Wh) | network (Wh)                               | screen (Wh)                            | total (Wh)                  |
+| ------------- | ---------------------------------------- | ------------------------------- | --------- | ------------------------------------------ | -------------------------------------- | --------------------------- |
+| Navigateur    | <del><mark>0,024</mark></del><br/>0,0039 | <del>0,00011</del><br/>0,000058 | 0,0       | <del><mark>0,023</mark></del><br/>0,0021   | <del>0,12</del><br/><mark>0,076</mark> | <del>0,17</del><br/>0,082   |
+| Serveur Web   | 0,0000045                                | 0,0000035                       | 0,0       | 0,0020                                     | 0,0                                    | 0,0020                      |
+| Serveur d'API | <del>0,0018</del><br/>0,00095            | <del>0,00012</del><br/>0,000068 | 0,0       | <del><mark>0,021</mark></del><br/>0,000064 | 0,0                                    | <del>0,023</del><br/>0,0011 |
 
 **Tab.3** : Effet sur la consommation énergétique de la pagination lors de la consultation de la liste des praticiens.
 
 L'implémentation de la pagination (`v2.0.1`, cf. Fig.1) a l'effet attendu (cf. Tab.3), la quantité de données renvoyées par la base de données passe de 4 Mo à 13 ko, et la charge du CPU sur le client est divisée par 10. Également la base de données n'envoie plus les créneaux des praticiens à la page d'accueil (qui représentait beaucoup de données) car elle ne les affiches pas.
 
-La consommation électrique de l'ensemble des composants se retrouve ainsi réduite quasiment à celle de l'écran (91% du total), et celle de la liste (81 mWh) rejoint celle du profil d'un praticien (75 mWh).
+La consommation électrique de l'ensemble des composants se retrouve ainsi réduite quasiment à celle de l'écran (91% du total), et celle de la liste (85 mWh) rejoint celle du profil d'un praticien (76 mWh).
 La baisse de la consommation de l'écran s'explique quant à elle par la réduction de la durée du scénario (de 32 s à 20 s).
 
 Pour résumer, la consultation de la liste des praticiens consommait 2,5 fois plus d'électricité que celle d'un profil (190 mWh contre 76 mWh), du fait du chargement de l'ensemble des praticiens.
-Par une technique simple (la pagination des résultats renvoyés par la base de données), sa consommation électrique a été réduite de 57%, et de 90% si l'on exclut l'écran.
-
+Par une technique simple (la pagination des résultats renvoyés par l'API), sa consommation électrique a été réduite de 55%, et de 87% si l'on exclut l'écran.
 En l'état, la consommation électrique est constante par rapport au nombre de praticiens enregistrés, et à un niveau si bas que la part due au CPU, à la mémoire et au réseau est négligeable par rapport à celle de l'écran.
 
 L'enjeu dans les améliorations à venir de l'application sera de veiller à conserver cette sobriété, tout en rendant la liste plus pertinente pour l'usager.
