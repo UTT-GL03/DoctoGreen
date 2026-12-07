@@ -46,7 +46,7 @@ function Praticien() {
       });
   }, [id]);
 
-  const { name, type, description, creneaux = [] } = praticien;
+  const { name, type, departement, description, creneaux = [] } = praticien;
 
   const dates = [];
   for (let i = 0; i < 5; i++) {
@@ -86,6 +86,11 @@ function Praticien() {
               <p>
                 <strong>Type :</strong> {type}
               </p>
+              {departement && (
+                <p>
+                  <strong>Département :</strong> {departement}
+                </p>
+              )}
               <p>{description}</p>
             </article>
           </section>
