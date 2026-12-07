@@ -30,6 +30,9 @@ services:
         put backend:5984/_node/nonode@nohost/_config/cors/origins --data '"*"'
         put backend:5984/doctogreen
         put backend:5984/doctogreen/_security --data '{"members":{"roles":[]},"admins":{"roles":["_admin"]}}'
+    depends_on:
+      backend:
+        condition: service_healthy
 
   updated_samples:
     image: curlimages/curl
