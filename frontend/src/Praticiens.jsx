@@ -30,9 +30,17 @@ function construireSelecteur(recherche) {
 function Praticiens() {
   const [searchParams, setSearchParams] = useSearchParams();
   const search = searchParams.get("search") ?? "";
-  const page = Math.max(1, Number.parseInt(searchParams.get("page"), 10) || 1);
   const [praticiens, setPraticiens] = useState([]);
-  const [pageSuivante, setPageSuivante] = useState(false);
+  const [nextBookmark, setNextBookmark] = useState();
+  const [requestedBookmark, setRequestedBookmark] = useState();
+  const [rechercheCourante, setRechercheCourante] = useState(search);
+
+  // Nouvelle recherche : on repart de la première page
+  if (search !== rechercheCourante) {
+    setRechercheCourante(search);
+    setRequestedBookmark(undefined);
+    setNextBookmark(null);
+  }
 
   useEffect(() => {
     const controller = new AbortController();
@@ -48,16 +56,19 @@ function Praticiens() {
             selector: construireSelecteur(search),
             // Uniquement les champs affichés : pas les créneaux
             fields: ["_id", "name", "type", "departement", "description"],
-            // Un document de plus pour savoir s'il existe une page suivante
-            limit: PAR_PAGE + 1,
-            skip: (page - 1) * PAR_PAGE,
+            bookmark: requestedBookmark,
+            limit: PAR_PAGE,
           }),
         })
           .then((res) => res.json())
           .then((data) => {
             const docs = data.docs ?? [];
-            setPageSuivante(docs.length > PAR_PAGE);
-            setPraticiens(docs.slice(0, PAR_PAGE));
+            // Première page : on remplace la liste, sinon on ajoute à la suite
+            setPraticiens((precedents) =>
+              requestedBookmark ? [...precedents, ...docs] : docs,
+            );
+            // Moins de PAR_PAGE résultats : il n'y a plus rien à charger
+            setNextBookmark(docs.length === PAR_PAGE ? data.bookmark : null);
           })
           .catch((err) => {
             if (err.name !== "AbortError") {
@@ -65,25 +76,14 @@ function Praticiens() {
             }
           });
       },
-      search ? 300 : 0,
+      search && !requestedBookmark ? 300 : 0,
     );
 
     return () => {
       clearTimeout(delai);
       controller.abort();
     };
-  }, [search, page]);
-
-  function allerALaPage(nouvellePage) {
-    const params = new URLSearchParams(searchParams);
-    if (nouvellePage > 1) {
-      params.set("page", nouvellePage);
-    } else {
-      params.delete("page");
-    }
-    setSearchParams(params);
-    window.scrollTo({ top: 0 });
-  }
+  }, [search, requestedBookmark]);
 
   return (
     <main>
@@ -113,22 +113,13 @@ function Praticiens() {
           )}
         </div>
 
-        {(page > 1 || pageSuivante) && (
+        {nextBookmark && (
           <div className="pagination">
             <button
               type="button"
-              onClick={() => allerALaPage(page - 1)}
-              disabled={page === 1}
+              onClick={() => setRequestedBookmark(nextBookmark)}
             >
-              Précédent
-            </button>
-            <span>Page {page}</span>
-            <button
-              type="button"
-              onClick={() => allerALaPage(page + 1)}
-              disabled={!pageSuivante}
-            >
-              Suivant
+              Afficher plus
             </button>
           </div>
         )}
