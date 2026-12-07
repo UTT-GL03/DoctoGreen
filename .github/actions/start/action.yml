@@ -16,7 +16,7 @@ runs:
       run: |
         curl -X POST http://localhost:5984/doctogreen/_bulk_docs -H "Content-Type: application/json" -d @praticien_data.json
       shell: bash
-      - name: Get samples
+    - name: Get samples
       uses: actions/download-artifact@v4
       with:
         name: samples
