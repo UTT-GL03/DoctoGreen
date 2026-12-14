@@ -1,42 +1,19 @@
 import { useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 
 const COUCHDB_URL = "http://localhost:5984/doctogreen";
 const PAR_PAGE = 24;
 const CHAMPS_RECHERCHE = ["name", "type", "departement", "description"];
 const TYPES_MEDECIN = [
-  "Allergologue",
-  "Chirurgien",
-  "Dentiste",
-  "Dermatologue",
-  "Infirmier",
-  "Kinésithérapeute",
   "Médecin généraliste",
-  "Psychologue",
+  "Dentiste",
+  "Chirurgien",
+  "Dermatologue",
+  "Kinésithérapeute",
+  "Infirmier",
+  "Allergologue",
+  "Psychologue"
 ];
-
-function echapperRegex(texte) {
-  return texte.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
-function construireSelecteur(recherche, typeMedecin) {
-  const selecteur = { _id: { $regex: "^[^_]" } };
-
-  if (typeMedecin) {
-    selecteur.type = typeMedecin;
-  }
-  const mots = recherche.trim().split(/\s+/).filter(Boolean);
-
-  if (mots.length > 0) {
-    selecteur.$and = mots.map((mot) => ({
-      $or: CHAMPS_RECHERCHE.map((champ) => ({
-        [champ]: { $regex: `(?i)${echapperRegex(mot)}` },
-      })),
-    }));
-  }
-
-  return selecteur;
-}
 
 function Praticiens() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -65,7 +42,11 @@ function Praticiens() {
           headers: { "Content-Type": "application/json" },
           signal: controller.signal,
           body: JSON.stringify({
-            selector: construireSelecteur(search, typeMedecin),
+            selector: {
+              departement: { $gt: null },
+              ...(typeMedecin && { type: typeMedecin }),
+              ...(search && { name: { $regex: `(?i)${search}` } }),
+            },
             fields: ["_id", "name", "type", "departement", "description"],
             sort: [{ departement: "asc" }],
             bookmark: requestedBookmark,
