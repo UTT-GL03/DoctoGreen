@@ -4,19 +4,30 @@ import { Link, useSearchParams } from "react-router-dom";
 const COUCHDB_URL = "http://localhost:5984/doctogreen";
 const PAR_PAGE = 24;
 const CHAMPS_RECHERCHE = ["name", "type", "departement", "description"];
+const TYPES_MEDECIN = [
+  "Allergologue",
+  "Chirurgien",
+  "Dentiste",
+  "Dermatologue",
+  "Infirmier",
+  "Kinésithérapeute",
+  "Médecin généraliste",
+  "Psychologue",
+];
 
-// Échappe les caractères spéciaux de la saisie pour l'utiliser dans un $regex
 function echapperRegex(texte) {
   return texte.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-function construireSelecteur(recherche) {
-  // Exclut les documents de conception (_design/...)
+function construireSelecteur(recherche, typeMedecin) {
   const selecteur = { _id: { $regex: "^[^_]" } };
+
+  if (typeMedecin) {
+    selecteur.type = typeMedecin;
+  }
   const mots = recherche.trim().split(/\s+/).filter(Boolean);
 
   if (mots.length > 0) {
-    // Chaque mot doit apparaître dans au moins un champ (insensible à la casse)
     selecteur.$and = mots.map((mot) => ({
       $or: CHAMPS_RECHERCHE.map((champ) => ({
         [champ]: { $regex: `(?i)${echapperRegex(mot)}` },
@@ -30,14 +41,16 @@ function construireSelecteur(recherche) {
 function Praticiens() {
   const [searchParams, setSearchParams] = useSearchParams();
   const search = searchParams.get("search") ?? "";
+  const typeMedecin = searchParams.get("type") ?? "";
   const [praticiens, setPraticiens] = useState([]);
   const [nextBookmark, setNextBookmark] = useState();
   const [requestedBookmark, setRequestedBookmark] = useState();
   const [rechercheCourante, setRechercheCourante] = useState(search);
+  const [typeCourant, setTypeCourant] = useState(typeMedecin);
 
-  // Nouvelle recherche : on repart de la première page
-  if (search !== rechercheCourante) {
+  if (search !== rechercheCourante || typeMedecin !== typeCourant) {
     setRechercheCourante(search);
+    setTypeCourant(typeMedecin);
     setRequestedBookmark(undefined);
     setNextBookmark(null);
   }
@@ -52,9 +65,9 @@ function Praticiens() {
           headers: { "Content-Type": "application/json" },
           signal: controller.signal,
           body: JSON.stringify({
-            selector: construireSelecteur(search),
+            selector: construireSelecteur(search, typeMedecin),
             fields: ["_id", "name", "type", "departement", "description"],
-            sort:  [{ departement: "asc" }],
+            sort: [{ departement: "asc" }],
             bookmark: requestedBookmark,
             limit: PAR_PAGE,
           }),
@@ -80,21 +93,47 @@ function Praticiens() {
       clearTimeout(delai);
       controller.abort();
     };
-  }, [search, requestedBookmark]);
+  }, [search, typeMedecin, requestedBookmark]);
 
   return (
     <main>
       <section className="search-section" aria-labelledby="search-title">
-        <input
-          id="doctor-search"
-          type="search"
-          value={search}
-          onChange={(event) => {
-            const value = event.target.value;
-            setSearchParams(value ? { search: value } : {});
-          }}
-          placeholder="Rechercher un praticien"
-        />
+        <div className="search-container">
+          <input
+            id="doctor-search"
+            type="search"
+            value={search}
+            onChange={(event) => {
+              const value = event.target.value;
+              setSearchParams((params) => {
+                if (value) params.set("search", value);
+                else params.delete("search");
+                return params;
+              });
+            }}
+            placeholder="Rechercher un praticien"
+          />
+          <select
+            id="doctor-type"
+            aria-label="Type de médecin"
+            value={typeMedecin}
+            onChange={(event) => {
+              const value = event.target.value;
+              setSearchParams((params) => {
+                if (value) params.set("type", value);
+                else params.delete("type");
+                return params;
+              });
+            }}
+          >
+            <option value="">Tous les types</option>
+            {TYPES_MEDECIN.map((type) => (
+              <option key={type} value={type}>
+                {type}
+              </option>
+            ))}
+          </select>
+        </div>
       </section>
 
       <section className="doctors-section" aria-labelledby="doctors-title">
