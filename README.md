@@ -341,3 +341,24 @@ Pour résumer, la consultation de la liste des praticiens consommait 2,5 fois pl
 Par une technique simple (la pagination des résultats renvoyés par l'API), sa consommation électrique a été réduite de 55%, et de 87% si l'on exclut l'écran.
 
 L'enjeu dans les améliorations à venir de l'application sera de veiller à conserver cette sobriété, tout en rendant la liste plus pertinente pour l'usager.
+
+### Itération 1 : Filtre sur le type de praticiens
+
+Pour cette itération (`v2.1.0`), un menu déroulant permet de choisir le type de praticien (dentiste, médecin généraliste, etc.). Le type choisi est ajouté au sélecteur de la requête `_find` envoyée à CouchDB : le filtre est donc appliqué par la base de données, et la liste reste paginée comme avant (bouton "Afficher plus").
+
+![Pagination](./docs/accueil_iteration1_screenshot.png)
+**Fig.1**: Page de la liste des praticiens avec le menu déroulant (copie d'écran).
+
+|               | cpu (Wh)                           | mem (Wh)                         | disk (Wh) | network (Wh)                     | screen (Wh)                | total (Wh)                 |
+| ------------- | ---------------------------------- | -------------------------------- | --------- | -------------------------------- | -------------------------- | -------------------------- |
+| Navigateur    | <del>0,0039</del><br/>0,0040       | 0,000058                         | 0,0       | 0,0021                           | <del>0,076</del><br/>0,075 | <del>0,082</del><br/>0,081 |
+| Serveur Web   | <del>0,0000045</del><br/>0,0000046 | 0,0000035                        | 0,0       | 0,0020                           | 0,0                        | 0,0020                     |
+| Serveur d'API | <del>0,00095</del><br/>0,00099     | <del>0,000068</del><br/>0,000070 | 0,0       | <del>0,000064</del><br/>0,000068 | 0,0                        | 0,0011                     |
+
+**Tab.4** : Effet de l'ajout du filtre par type sur la consommation énergétique de la consultation de la liste des praticiens (comparé à la version paginée, cf. Tab.3).
+
+Les mesures (cf. Tab.4) sont quasiment identiques à celles de la version précédente : la consultation de la liste consomme désormais 84,5 mWh (37 mg éq. CO2), contre 85 mWh auparavant, et celle du profil d'un praticien 75,4 mWh (33 mg éq. CO2), contre 76 mWh.
+
+Ce résultat est attendu : le scénario mesuré charge la page d'accueil sans choisir de type. La requête envoyée est donc la même qu'avant, et l'ajout du menu déroulant (quelques éléments en plus dans le DOM, aucune requête supplémentaire puisque la liste des types est écrite dans le code) n'a pas de coût mesurable. L'écran représente toujours environ 92 % de la consommation totale.
+
+L'ajout de cette fonctionnalité ne dégrade donc pas la sobriété obtenue grâce à la pagination. Pour mesurer son gain réel, il faudrait ajouter au scénario le choix d'un type : la base ne renverrait alors que les praticiens correspondants, ce qui devrait permettre à l'usager de trouver plus vite un praticien pertinent, et donc de réduire la durée du scénario et la consommation de l'écran.
