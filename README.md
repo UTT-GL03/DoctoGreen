@@ -361,4 +361,4 @@ Les mesures (cf. Tab.4) sont quasiment identiques à celles de la version préc�
 
 L'ajout du menu déroulant n'a pas d'effet sur la consommation et sur les performances. La requête envoyée est donc la même qu'avant, et l'ajout du menu déroulant (quelques éléments en plus dans le DOM, aucune requête supplémentaire puisque la liste des types est écrite dans le code) n'a pas de coût mesurable. L'écran représente toujours environ 92 % de la consommation totale.
 
-L'ajout de cette fonctionnalité ne dégrade donc pas la sobriété obtenue grâce à la pagination. Pour mesurer son gain réel, il faudrait ajouter au scénario le choix d'un type : la base ne renverrait alors que les praticiens correspondants, ce qui devrait permettre à l'usager de trouver plus vite un praticien pertinent, et donc de réduire la durée du scénario et la consommation de l'écran.
+On garde cette fonctionnalité car son ajout ne dégrade donc pas la performance de l'application et elle permet aussi d'améliorer le confort a l'usage pour les utilisateurs.
